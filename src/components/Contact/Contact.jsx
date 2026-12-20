@@ -34,6 +34,8 @@ const Contact = ({ isDark }) => {
     }
 
     setIsSending(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 16000);
     try {
       const response = await fetch(`${API_BASE}/api/contact`, {
         method: "POST",
@@ -41,6 +43,7 @@ const Contact = ({ isDark }) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(payload),
+        signal: controller.signal,
       });
 
       const contentType = response.headers.get("content-type") || "";
@@ -65,19 +68,23 @@ const Contact = ({ isDark }) => {
       form.current.reset();
     } catch (error) {
       console.error("Error sending message:", error);
+      const isTimeout = error?.name === "AbortError";
       const isNetworkError =
         error?.name === "TypeError" && /fetch/i.test(error?.message || "");
       toast.error(
-        isNetworkError
+        isTimeout
+          ? "Request timed out. If deployed on Render Free tier, SMTP is blocked — set RESEND_API_KEY or BREVO_API_KEY."
+          : isNetworkError
           ? "Server unreachable. Keep both frontend and backend running with: npm run dev:all"
           : error.message || "Unable to reach the mail server. Please try again.",
         {
           position: "top-right",
-          autoClose: 4500,
+          autoClose: 5000,
           theme: isDark ? "dark" : "light",
         }
       );
     } finally {
+      clearTimeout(timeoutId);
       setIsSending(false);
     }
   };

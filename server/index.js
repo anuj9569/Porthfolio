@@ -47,6 +47,9 @@ const escapeHtml = (value = "") =>
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
+const getResendApiKey = () => process.env.RESEND_API_KEY?.trim() || "";
+const getBrevoApiKey = () => process.env.BREVO_API_KEY?.trim() || "";
+
 const createTransporter = () => {
   const emailUser = process.env.EMAIL_USER?.trim();
   const emailPass = process.env.EMAIL_PASS?.replace(/\s+/g, "");
@@ -61,13 +64,82 @@ const createTransporter = () => {
       user: emailUser,
       pass: emailPass,
     },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
   });
 };
 
+const getMailProvider = () => {
+  if (getResendApiKey()) return "resend";
+  if (getBrevoApiKey()) return "brevo";
+  if (createTransporter()) return "smtp";
+  return "none";
+};
+
+const sendViaResend = async ({ name, email, phone, mailSubject, mailMessage, html, text }) => {
+  const fromEmail = process.env.RESEND_FROM?.trim() || "Portfolio Contact <onboarding@resend.dev>";
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${getResendApiKey()}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: fromEmail,
+      to: [EMAIL_TO],
+      reply_to: email,
+      subject: `[Portfolio] ${mailSubject}`,
+      html,
+      text,
+    }),
+    signal: AbortSignal.timeout(12000),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(data?.message || `Resend API error (${response.status})`);
+    err.code = "RESEND_ERROR";
+    throw err;
+  }
+  return { name, id: data?.id, phone };
+};
+
+const sendViaBrevo = async ({ name, email, mailSubject, html, text }) => {
+  const senderEmail = process.env.BREVO_SENDER_EMAIL?.trim() || process.env.EMAIL_USER?.trim() || EMAIL_TO;
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      "api-key": getBrevoApiKey(),
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      sender: { name: "Portfolio Contact", email: senderEmail },
+      to: [{ email: EMAIL_TO }],
+      replyTo: { email, name },
+      subject: `[Portfolio] ${mailSubject}`,
+      htmlContent: html,
+      textContent: text,
+    }),
+    signal: AbortSignal.timeout(12000),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(data?.message || `Brevo API error (${response.status})`);
+    err.code = "BREVO_ERROR";
+    throw err;
+  }
+  return data;
+};
+
 app.get("/api/health", (_req, res) => {
+  const provider = getMailProvider();
   res.json({
     ok: true,
-    configured: Boolean(createTransporter()),
+    configured: provider !== "none",
+    provider,
   });
 });
 
@@ -102,23 +174,17 @@ app.post("/api/contact", async (req, res) => {
     });
   }
 
-  const transporter = createTransporter();
-  if (!transporter) {
-    console.error("Email credentials missing: set EMAIL_USER and EMAIL_PASS in server/.env");
+  const provider = getMailProvider();
+  if (provider === "none") {
+    console.error("Email credentials missing: set RESEND_API_KEY, BREVO_API_KEY, or EMAIL_USER/EMAIL_PASS");
     return res.status(503).json({
       success: false,
-      error: "Email server is not configured yet. Please set EMAIL_USER and EMAIL_PASS in server/.env.",
+      error: "Email server is not configured yet.",
     });
   }
 
-  try {
-    await transporter.sendMail({
-      from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
-      to: EMAIL_TO,
-      replyTo: email,
-      subject: `[Portfolio] ${mailSubject}`,
-      text: `Name: ${name}\nEmail: ${email}\nMobile: ${phone}\nSubject: ${mailSubject}\n\nMessage:\n${mailMessage}`,
-      html: `
+  const text = `Name: ${name}\nEmail: ${email}\nMobile: ${phone}\nSubject: ${mailSubject}\n\nMessage:\n${mailMessage}`;
+  const html = `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">
           <div style="background: #000000; color: #38bdf8; padding: 16px 20px;">
             <h2 style="margin: 0; font-size: 18px;">New Portfolio Contact Message</h2>
@@ -131,22 +197,42 @@ app.post("/api/contact", async (req, res) => {
             <div style="background: #f8fafc; border-left: 4px solid #38bdf8; padding: 12px 16px; white-space: pre-wrap;">${escapeHtml(mailMessage)}</div>
           </div>
         </div>
-      `,
-    });
+      `;
+
+  try {
+    if (provider === "resend") {
+      await sendViaResend({ name, email, phone, mailSubject, mailMessage, html, text });
+    } else if (provider === "brevo") {
+      await sendViaBrevo({ name, email, mailSubject, html, text });
+    } else {
+      const transporter = createTransporter();
+      await transporter.sendMail({
+        from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
+        to: EMAIL_TO,
+        replyTo: email,
+        subject: `[Portfolio] ${mailSubject}`,
+        text,
+        html,
+      });
+    }
 
     return res.status(200).json({
       success: true,
       message: "Message sent successfully!",
     });
   } catch (error) {
-    console.error("Failed to send email:", error);
-    const message =
-      error?.code === "EAUTH"
-        ? "Gmail authentication failed. Check EMAIL_USER and your 16-char App Password in server/.env."
-        : "Failed to send message. Please try again later.";
+    console.error(`Failed to send email via ${provider}:`, error);
+    let errorMessage = "Failed to send message. Please try again later.";
+    if (error?.code === "EAUTH") {
+      errorMessage = "Gmail authentication failed. Check EMAIL_USER and your 16-char App Password.";
+    } else if (error?.code === "ETIMEDOUT" || error?.code === "ESOCKET" || error?.code === "ECONNECTION") {
+      errorMessage = "SMTP connection timed out (Render free tier blocks SMTP ports 465/587). Add RESEND_API_KEY or BREVO_API_KEY in Render env vars.";
+    } else if (error?.code === "RESEND_ERROR" || error?.code === "BREVO_ERROR") {
+      errorMessage = error.message;
+    }
     return res.status(500).json({
       success: false,
-      error: message,
+      error: errorMessage,
     });
   }
 });
