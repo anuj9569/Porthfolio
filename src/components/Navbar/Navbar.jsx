@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { FiMenu, FiX } from "react-icons/fi";
+import PropTypes from "prop-types";
+import { FiMenu, FiX, FiSun, FiMoon } from "react-icons/fi";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 
-const Navbar = () => {
+const Navbar = ({ isDark, toggleTheme }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
@@ -10,7 +11,7 @@ const Navbar = () => {
   // Detect scroll and change navbar background
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      setIsScrolled(window.scrollY > 30);
     };
 
     window.addEventListener("scroll", handleScroll);
@@ -34,31 +35,39 @@ const Navbar = () => {
     { id: "experience", label: "Experience" },
     { id: "work", label: "Projects" },
     { id: "education", label: "Education" },
+    { id: "contact", label: "Contact" },
   ];
 
   return (
     <nav
-      className={`fixed top-0 w-full z-50 transition duration-300 px-[7vw] md:px-[7vw] lg:px-[20vw] ${
-        isScrolled ? "bg-[#050414] bg-opacity-50 backdrop-blur-md shadow-md" : "bg-transparent"
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 px-4 sm:px-6 md:px-[7vw] lg:px-[14vw] ${
+        isScrolled
+          ? "bg-white/85 dark:bg-black/80 backdrop-blur-md shadow-md shadow-sky-500/10 border-b border-slate-200/70 dark:border-sky-400/15"
+          : "bg-transparent"
       }`}
     >
-      <div className="text-white py-5 flex justify-between items-center">
+      <div className="py-3 md:py-4 flex justify-between items-center">
         {/* Logo */}
-        <div className="text-lg font-semibold cursor-pointer">
-          <span className="text-[#8245ec]">&lt;</span>
-          <span className="text-white">Samagra</span>
-          <span className="text-[#8245ec]">/</span>
-          <span className="text-white">Jaiswal</span>
-          <span className="text-[#8245ec]">&gt;</span>
-        </div>
+        <button
+          onClick={() => handleMenuItemClick("about")}
+          className="text-base sm:text-lg font-semibold cursor-pointer whitespace-nowrap"
+        >
+          <span className="text-sky-600 dark:text-[#38bdf8]">&lt;</span>
+          <span className="text-slate-900 dark:text-white">Anuj</span>
+          <span className="text-sky-600 dark:text-[#38bdf8]">/</span>
+          <span className="text-slate-900 dark:text-white">Kumar</span>
+          <span className="text-sky-600 dark:text-[#38bdf8]">&gt;</span>
+        </button>
 
         {/* Desktop Menu */}
-        <ul className="hidden md:flex space-x-8 text-gray-300">
+        <ul className="hidden md:flex space-x-6 lg:space-x-7 text-sm lg:text-base text-slate-700 dark:text-gray-300">
           {menuItems.map((item) => (
             <li
               key={item.id}
-              className={`cursor-pointer hover:text-[#8245ec] ${
-                activeSection === item.id ? "text-[#8245ec]" : ""
+              className={`cursor-pointer transition-colors hover:text-sky-600 dark:hover:text-[#38bdf8] ${
+                activeSection === item.id
+                  ? "text-sky-600 dark:text-[#38bdf8] font-semibold"
+                  : ""
               }`}
             >
               <button onClick={() => handleMenuItemClick(item.id)}>
@@ -68,81 +77,105 @@ const Navbar = () => {
           ))}
         </ul>
 
-        {/* Social Icons */}
-        <div className="hidden md:flex space-x-4">
+        {/* Desktop Social + Theme Toggle */}
+        <div className="hidden md:flex items-center space-x-3 lg:space-x-4">
           <a
-            href="https://github.com/Samagra12725"
+            href="https://github.com/anuj9569"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-gray-300 hover:text-[#8245ec]"
+            aria-label="GitHub"
+            className="text-slate-700 dark:text-gray-300 hover:text-sky-600 dark:hover:text-[#38bdf8] transition-colors"
           >
-            <FaGithub size={24} />
+            <FaGithub size={20} />
           </a>
           <a
-            href="https://www.linkedin.com/in/samagra-jaiswal-589882237/"
+            href="https://www.linkedin.com/in/anuj-kumar-nishad"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-gray-300 hover:text-[#8245ec]"
+            aria-label="LinkedIn"
+            className="text-slate-700 dark:text-gray-300 hover:text-sky-600 dark:hover:text-[#38bdf8] transition-colors"
           >
-            <FaLinkedin size={24} />
+            <FaLinkedin size={20} />
           </a>
+          <button
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            title={isDark ? "Light Mode" : "Dark Mode"}
+            className="p-2 rounded-full border border-slate-300 dark:border-sky-400/30 bg-slate-100 dark:bg-neutral-900 text-slate-800 dark:text-[#38bdf8] hover:border-sky-500 dark:hover:border-[#38bdf8] transition-colors"
+          >
+            {isDark ? <FiSun size={17} /> : <FiMoon size={17} />}
+          </button>
         </div>
 
-        {/* Mobile Menu Icon */}
-        <div className="md:hidden">
-          {isOpen ? (
-            <FiX
-              className="text-3xl text-[#8245ec] cursor-pointer"
-              onClick={() => setIsOpen(false)}
-            />
-          ) : (
-            <FiMenu
-              className="text-3xl text-[#8245ec] cursor-pointer"
-              onClick={() => setIsOpen(true)}
-            />
-          )}
+        {/* Mobile Controls */}
+        <div className="flex items-center space-x-2.5 md:hidden">
+          <button
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            className="p-2 rounded-full border border-slate-300 dark:border-sky-400/30 bg-slate-100 dark:bg-neutral-900 text-slate-800 dark:text-[#38bdf8]"
+          >
+            {isDark ? <FiSun size={17} /> : <FiMoon size={17} />}
+          </button>
+          <button
+            onClick={() => setIsOpen((prev) => !prev)}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            className="p-1 text-sky-600 dark:text-[#38bdf8]"
+          >
+            {isOpen ? <FiX className="text-2xl" /> : <FiMenu className="text-2xl" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Menu Items */}
+      {/* Mobile Dropdown Menu */}
       {isOpen && (
-        <div className="absolute top-16 left-1/2 transform -translate-x-1/2 w-4/5 bg-[#050414] bg-opacity-50 backdrop-filter backdrop-blur-lg z-50 rounded-lg shadow-lg md:hidden">
-          <ul className="flex flex-col items-center space-y-4 py-4 text-gray-300">
+        <div className="absolute top-full left-3 right-3 mt-1 bg-white/95 dark:bg-neutral-950/95 backdrop-blur-lg z-50 rounded-xl shadow-xl border border-slate-200 dark:border-sky-400/25 md:hidden overflow-hidden">
+          <ul className="grid grid-cols-2 gap-1 p-3 text-sm text-slate-800 dark:text-gray-200">
             {menuItems.map((item) => (
-              <li
-                key={item.id}
-                className={`cursor-pointer hover:text-white ${
-                  activeSection === item.id ? "text-[#8245ec]" : ""
-                }`}
-              >
-                <button onClick={() => handleMenuItemClick(item.id)}>
+              <li key={item.id}>
+                <button
+                  onClick={() => handleMenuItemClick(item.id)}
+                  className={`w-full text-center py-2.5 px-3 rounded-lg transition-colors ${
+                    activeSection === item.id
+                      ? "bg-sky-500/15 text-sky-600 dark:text-[#38bdf8] font-semibold"
+                      : "hover:bg-slate-100 dark:hover:bg-neutral-900"
+                  }`}
+                >
                   {item.label}
                 </button>
               </li>
             ))}
-            <div className="flex space-x-4">
-              <a
-                href="https://github.com/Samagra12725"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-300 hover:text-white"
-              >
-                <FaGithub size={24} />
-              </a>
-              <a
-                 href="https://www.linkedin.com/in/samagra-jaiswal-589882237/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-300 hover:text-white"
-              >
-                <FaLinkedin size={24} />
-              </a>
-            </div>
           </ul>
+          <div className="flex justify-center items-center space-x-6 py-3 border-t border-slate-200 dark:border-white/10">
+            <a
+              href="https://github.com/anuj9569"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              className="flex items-center space-x-1.5 text-sm text-slate-700 dark:text-gray-300 hover:text-sky-600 dark:hover:text-[#38bdf8]"
+            >
+              <FaGithub size={18} />
+              <span>GitHub</span>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/anuj-kumar-nishad"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              className="flex items-center space-x-1.5 text-sm text-slate-700 dark:text-gray-300 hover:text-sky-600 dark:hover:text-[#38bdf8]"
+            >
+              <FaLinkedin size={18} />
+              <span>LinkedIn</span>
+            </a>
+          </div>
         </div>
       )}
     </nav>
   );
+};
+
+Navbar.propTypes = {
+  isDark: PropTypes.bool.isRequired,
+  toggleTheme: PropTypes.func.isRequired,
 };
 
 export default Navbar;

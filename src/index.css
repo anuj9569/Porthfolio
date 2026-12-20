@@ -10,6 +10,12 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+
+body {
+  overflow-x: hidden;
+  @apply bg-slate-50 text-slate-900 dark:bg-black dark:text-white transition-colors duration-300;
 }
 
 @layer utilities {

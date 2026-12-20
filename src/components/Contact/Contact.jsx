@@ -1,108 +1,175 @@
 import React, { useRef, useState } from "react";
-import emailjs from "@emailjs/browser";
+import PropTypes from "prop-types";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { FiMail, FiPhone } from "react-icons/fi";
 
-// Initialize EmailJS (safe to call multiple times)
-emailjs.init("pUALzZLJCUpy0Bbcm");
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
-const Contact = () => {
+const Contact = ({ isDark }) => {
   const form = useRef();
   const [isSending, setIsSending] = useState(false);
 
-  const sendEmail = (e) => {
+  const sendEmail = async (e) => {
     e.preventDefault();
-    setIsSending(true);
+    if (isSending) return;
 
-    emailjs
-      .sendForm(
-        "service_0q5r48d",   // Your EmailJS Service ID
-        "template_2fl7a1j",  // Your EmailJS Template ID
-        form.current,
-        "pUALzZLJCUpy0Bbcm"  // Your EmailJS Public Key
-      )
-      .then(
-        () => {
-          toast.success("Message sent successfully! ✅", {
-            position: "top-right",
-            autoClose: 3000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            theme: "dark",
-          });
-          form.current.reset();
+    const formData = new FormData(form.current);
+    const payload = {
+      user_name: String(formData.get("user_name") || "").trim(),
+      user_email: String(formData.get("user_email") || "").trim(),
+      user_phone: String(formData.get("user_phone") || "").trim(),
+      subject: String(formData.get("subject") || "").trim(),
+      message: String(formData.get("message") || "").trim(),
+    };
+
+    const digitsOnly = payload.user_phone.replace(/\D/g, "");
+    if (digitsOnly.length < 10 || digitsOnly.length > 15) {
+      toast.error("Please enter a valid mobile number (10–15 digits).", {
+        position: "top-right",
+        autoClose: 3500,
+        theme: isDark ? "dark" : "light",
+      });
+      return;
+    }
+
+    setIsSending(true);
+    try {
+      const response = await fetch(`${API_BASE}/api/contact`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-        (error) => {
-          console.error("Error sending message:", error);
-          toast.error("Failed to send message. Please try again.", {
-            position: "top-right",
-            autoClose: 3000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            theme: "dark",
-          });
+        body: JSON.stringify(payload),
+      });
+
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json")
+        ? await response.json().catch(() => ({}))
+        : {};
+
+      if (!response.ok || !data.success) {
+        if (!contentType.includes("application/json")) {
+          throw new Error(
+            "Backend server is not running on port 5000. Run: npm run dev:all"
+          );
         }
-      )
-      .finally(() => setIsSending(false));
+        throw new Error(data.error || "Failed to send message. Please try again.");
+      }
+
+      toast.success("Message sent successfully! ✅", {
+        position: "top-right",
+        autoClose: 3000,
+        theme: isDark ? "dark" : "light",
+      });
+      form.current.reset();
+    } catch (error) {
+      console.error("Error sending message:", error);
+      const isNetworkError =
+        error?.name === "TypeError" && /fetch/i.test(error?.message || "");
+      toast.error(
+        isNetworkError
+          ? "Server unreachable. Keep both frontend and backend running with: npm run dev:all"
+          : error.message || "Unable to reach the mail server. Please try again.",
+        {
+          position: "top-right",
+          autoClose: 4500,
+          theme: isDark ? "dark" : "light",
+        }
+      );
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
     <section
       id="contact"
-      className="flex flex-col items-center justify-center py-24 px-[12vw] md:px-[7vw] lg:px-[20vw]"
+      className="flex flex-col items-center justify-center py-12 sm:py-16 md:py-24 px-4 sm:px-6 md:px-[7vw] lg:px-[14vw]"
     >
       <ToastContainer />
 
-      <div className="text-center mb-16">
-        <h2 className="text-4xl font-bold text-white">CONTACT</h2>
-        <div className="w-32 h-1 bg-purple-500 mx-auto mt-4"></div>
-        <p className="text-gray-400 mt-4 text-lg font-semibold">
+      <div className="text-center mb-6 sm:mb-10">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-wider">
+          CONTACT
+        </h2>
+        <div className="w-20 sm:w-28 h-1 bg-sky-500 dark:bg-[#38bdf8] mx-auto mt-2"></div>
+        <p className="text-slate-600 dark:text-gray-400 mt-3 text-xs sm:text-base md:text-lg font-medium max-w-xl mx-auto">
           I’d love to hear from you—reach out for any opportunities or questions!
         </p>
       </div>
 
-      <div className="mt-8 w-full max-w-md bg-[#0d081f] p-6 rounded-lg shadow-lg border border-gray-700">
-        <h3 className="text-xl font-semibold text-white text-center">
+      <div className="w-full max-w-md bg-white dark:bg-[#040911] p-5 sm:p-7 rounded-2xl shadow-lg shadow-sky-500/10 border border-slate-200 dark:border-sky-400/20">
+        <h3 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white text-center">
           Connect With Me <span className="ml-1">🚀</span>
         </h3>
 
-        <form ref={form} onSubmit={sendEmail} className="mt-4 flex flex-col space-y-4" autoComplete="off">
+        {/* Direct Contact Details */}
+        <div className="mt-2.5 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-xs text-slate-600 dark:text-gray-400">
+          <a
+            href="mailto:anujnishad0015@gmail.com"
+            className="inline-flex items-center gap-1.5 text-sky-600 dark:text-[#38bdf8] hover:underline"
+          >
+            <FiMail size={13} />
+            <span>anujnishad0015@gmail.com</span>
+          </a>
+          <a
+            href="tel:+919569756927"
+            className="inline-flex items-center gap-1.5 text-sky-600 dark:text-[#38bdf8] hover:underline"
+          >
+            <FiPhone size={13} />
+            <span>+91 9569756927</span>
+          </a>
+        </div>
+
+        <form
+          ref={form}
+          onSubmit={sendEmail}
+          className="mt-4 flex flex-col space-y-3 sm:space-y-4"
+          autoComplete="off"
+        >
           <input
             type="email"
             name="user_email"
             placeholder="Your Email"
             required
-            className="w-full p-3 rounded-md bg-[#131025] text-white border border-gray-600 focus:outline-none focus:border-purple-500"
+            className="w-full p-2.5 sm:p-3 text-sm sm:text-base rounded-lg bg-slate-50 dark:bg-black text-slate-900 dark:text-white border border-slate-300 dark:border-neutral-700 focus:outline-none focus:border-sky-500 dark:focus:border-[#38bdf8]"
           />
           <input
             type="text"
             name="user_name"
             placeholder="Your Name"
             required
-            className="w-full p-3 rounded-md bg-[#131025] text-white border border-gray-600 focus:outline-none focus:border-purple-500"
+            className="w-full p-2.5 sm:p-3 text-sm sm:text-base rounded-lg bg-slate-50 dark:bg-black text-slate-900 dark:text-white border border-slate-300 dark:border-neutral-700 focus:outline-none focus:border-sky-500 dark:focus:border-[#38bdf8]"
+          />
+          <input
+            type="tel"
+            name="user_phone"
+            placeholder="Your Mobile Number"
+            inputMode="tel"
+            required
+            className="w-full p-2.5 sm:p-3 text-sm sm:text-base rounded-lg bg-slate-50 dark:bg-black text-slate-900 dark:text-white border border-slate-300 dark:border-neutral-700 focus:outline-none focus:border-sky-500 dark:focus:border-[#38bdf8]"
           />
           <input
             type="text"
             name="subject"
             placeholder="Subject"
             required
-            className="w-full p-3 rounded-md bg-[#131025] text-white border border-gray-600 focus:outline-none focus:border-purple-500"
+            className="w-full p-2.5 sm:p-3 text-sm sm:text-base rounded-lg bg-slate-50 dark:bg-black text-slate-900 dark:text-white border border-slate-300 dark:border-neutral-700 focus:outline-none focus:border-sky-500 dark:focus:border-[#38bdf8]"
           />
           <textarea
             name="message"
             placeholder="Message"
             rows="4"
             required
-            className="w-full p-3 rounded-md bg-[#131025] text-white border border-gray-600 focus:outline-none focus:border-purple-500"
+            className="w-full p-2.5 sm:p-3 text-sm sm:text-base rounded-lg bg-slate-50 dark:bg-black text-slate-900 dark:text-white border border-slate-300 dark:border-neutral-700 focus:outline-none focus:border-sky-500 dark:focus:border-[#38bdf8] resize-none"
           />
 
           <button
             type="submit"
-            className={`w-full bg-gradient-to-r from-purple-600 to-pink-500 py-3 text-white font-semibold rounded-md hover:opacity-90 transition ${isSending ? "opacity-60 cursor-not-allowed" : ""}`}
+            className={`w-full bg-gradient-to-r from-sky-500 to-sky-600 dark:from-sky-400 dark:to-sky-600 py-2.5 sm:py-3 text-sm sm:text-base text-white dark:text-black font-bold rounded-lg hover:opacity-90 transition ${
+              isSending ? "opacity-60 cursor-not-allowed" : ""
+            }`}
             disabled={isSending}
           >
             {isSending ? "Sending..." : "Send"}
@@ -111,6 +178,10 @@ const Contact = () => {
       </div>
     </section>
   );
+};
+
+Contact.propTypes = {
+  isDark: PropTypes.bool.isRequired,
 };
 
 export default Contact;

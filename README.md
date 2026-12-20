@@ -1,4 +1,4 @@
-# 🌟 Samagra Jaiswal - Interactive Developer Portfolio
+# 🌟 Anuj Kumar - Interactive Developer Portfolio
 
 A modern, highly interactive, and visually stunning developer portfolio website. Built using **React.js**, **Tailwind CSS**, and **Vite** to showcase professional experience, projects, skills, and academic qualifications with clean animations and modern glassmorphic aesthetics.
 
@@ -35,17 +35,17 @@ A modern, highly interactive, and visually stunning developer portfolio website.
 1. **Interview AI** 🤖
    - Comprehensive web application designed to help job candidates prepare for interviews by analyzing target job descriptions and aligning them with the candidate's unique profile (extracted from a resume PDF/DOCX or self-description).
    - Powered by **Google Gemini AI** (via the Google GenAI SDK).
-   - [GitHub Repo](https://github.com/Samagra12725/Interview-AI) | [Live Demo](https://interview-ai-frontend-kc0j.onrender.com/login)
+   - [GitHub Repo](https://github.com/anuj9569) | [Live Demo](https://interview-ai-frontend-kc0j.onrender.com/login)
 
 2. **Chatly — Realtime Chat Website** 💬
    - Secure chat platform featuring instant message delivery, user authentication, and persistent chat logs.
    - Built using MongoDB, Express.js, React.js, Node.js, and **Socket.io**.
-   - [GitHub Repo](https://github.com/Samagra12725/RealTimeChatApp) | [Live Demo](https://realtimechatapp-frontend-pnmu.onrender.com/login)
+   - [GitHub Repo](https://github.com/anuj9569) | [Live Demo](https://realtimechatapp-frontend-pnmu.onrender.com/login)
 
 3. **Shifra AI Virtual Assistant** 🎙️
    - Browser-based, voice-enabled AI assistant that offers natural conversational speech interactions.
    - Built using React.js and Gemini API.
-   - [GitHub Repo](https://github.com/Samagra12725/Shifra-AI-Virtual-Assistant) | [Live Demo](https://samagrashifraai.netlify.app/)
+   - [GitHub Repo](https://github.com/anuj9569) | [Live Demo](https://samagrashifraai.netlify.app/)
 
 4. **Weather Forecast** 🌦️
    - Real-time weather update application using OpenWeatherMap API with dynamic conditional UI styling.
@@ -61,8 +61,8 @@ To run this application locally, follow these steps:
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/Samagra12725/Porthfolio.git
-cd SamagraPorthfolio
+git clone https://github.com/anuj9569/Porthfolio.git
+cd Porthfolio
 ```
 
 ### 2. Install Dependencies
@@ -84,4 +84,4 @@ npm run build
 ---
 
 ## 🌟 License & Credits
-Built with ❤️ by **Samagra Jaiswal**. Feel free to fork, customize, and star the repository!
+Built with ❤️ by **Anuj Kumar**. Feel free to fork, customize, and star the repository!

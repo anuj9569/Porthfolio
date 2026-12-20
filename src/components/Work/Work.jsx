@@ -24,58 +24,60 @@ const Work = () => {
   return (
     <section
       id="work"
-      className="py-24 px-[6vw] md:px-[7vw] lg:px-[15vw] font-sans relative min-h-screen bg-[#0d081f] overflow-hidden"
+      className="py-12 sm:py-16 md:py-24 px-4 sm:px-6 md:px-[7vw] lg:px-[14vw] font-sans relative bg-white dark:bg-[#040911] overflow-hidden transition-colors duration-300"
     >
       {/* Background Gradients */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-purple-900/10 rounded-full blur-[120px] pointer-events-none"></div>
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[360px] sm:w-[500px] h-[360px] sm:h-[500px] bg-sky-400/10 rounded-full blur-[120px] pointer-events-none"></div>
 
       {/* Section Title */}
-      <div className="text-center mb-16 relative z-10">
-        <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-wider">PROJECTS</h2>
-        <div className="w-24 h-1 bg-[#8245ec] mx-auto mt-2"></div>
-        <p className="text-gray-400 mt-4 text-base sm:text-lg font-semibold max-w-2xl mx-auto">
+      <div className="text-center mb-8 sm:mb-14 relative z-10">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-wider">
+          PROJECTS
+        </h2>
+        <div className="w-20 sm:w-24 h-1 bg-sky-500 dark:bg-[#38bdf8] mx-auto mt-2"></div>
+        <p className="text-slate-600 dark:text-gray-400 mt-3 text-xs sm:text-base md:text-lg font-medium max-w-2xl mx-auto">
           A showcase of the projects I have worked on, highlighting my skills and experience in various technologies.
         </p>
       </div>
 
       {/* Projects Grid */}
-      <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto relative z-10">
+      <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto relative z-10">
         {projects.map((project) => (
           <div
             key={project.id}
             onClick={() => setSelectedProject(project)}
-            className="border border-white/5 bg-gray-900/40 backdrop-blur-md rounded-2xl overflow-hidden cursor-pointer shadow-[0_4px_30px_rgba(0,0,0,0.2)] hover:shadow-[#8245ec]/25 hover:border-[#8245ec]/40 hover:-translate-y-2 transition-all duration-300 group"
+            className="border border-slate-200 dark:border-white/10 bg-slate-50/90 dark:bg-neutral-950/75 backdrop-blur-md rounded-2xl overflow-hidden cursor-pointer shadow-sm dark:shadow-[0_4px_30px_rgba(0,0,0,0.4)] hover:shadow-md hover:shadow-sky-500/15 dark:hover:shadow-[#38bdf8]/20 hover:border-sky-500/40 dark:hover:border-[#38bdf8]/40 hover:-translate-y-1 transition-all duration-300 group"
           >
-            <div className="p-4">
-              <div className="relative overflow-hidden rounded-xl aspect-video bg-gray-950">
+            <div className="p-3 sm:p-4">
+              <div className="relative overflow-hidden rounded-xl aspect-video bg-slate-200 dark:bg-gray-950">
                 <img
                   src={project.image}
-                  alt={project.title + ' screenshot'}
+                  alt={project.title + " screenshot"}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-transparent to-transparent opacity-60"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60"></div>
               </div>
             </div>
-            <div className="px-6 pb-6 pt-2">
-              <h3 className="text-xl font-bold text-white group-hover:text-[#8245ec] transition-colors duration-300 line-clamp-1">
+            <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-1">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-[#38bdf8] transition-colors duration-300 line-clamp-1">
                 {project.title}
               </h3>
-              <p className="text-gray-400 text-sm mb-4 mt-2 line-clamp-3 min-h-[60px] leading-relaxed">
+              <p className="text-slate-600 dark:text-gray-400 text-xs sm:text-sm mb-3 mt-1.5 line-clamp-2 sm:line-clamp-3 leading-relaxed">
                 {project.description}
               </p>
-              <div className="flex flex-wrap gap-2 mt-2">
-                {project.tags.slice(0, 4).map((tag, index) => (
+              <div className="flex flex-wrap gap-1.5">
+                {project.tags.slice(0, 3).map((tag, index) => (
                   <span
                     key={index}
-                    className="bg-[#8245ec]/10 border border-[#8245ec]/20 text-xs font-semibold text-purple-300 rounded-full px-2.5 py-0.5"
+                    className="bg-sky-500/10 border border-sky-500/25 dark:border-[#38bdf8]/25 text-[11px] font-semibold text-sky-700 dark:text-sky-300 rounded-full px-2 py-0.5"
                   >
                     {tag}
                   </span>
                 ))}
-                {project.tags.length > 4 && (
-                  <span className="bg-gray-800 text-xs font-semibold text-gray-400 rounded-full px-2 py-0.5">
-                    +{project.tags.length - 4} more
+                {project.tags.length > 3 && (
+                  <span className="bg-slate-200 dark:bg-gray-800 text-[11px] font-semibold text-slate-700 dark:text-gray-400 rounded-full px-2 py-0.5">
+                    +{project.tags.length - 3} more
                   </span>
                 )}
               </div>
@@ -88,44 +90,44 @@ const Work = () => {
       {selectedProject && (
         <div
           ref={modalRef}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
           onClick={handleBackdropClick}
         >
-          <div className="bg-[#0b081e]/95 border border-white/10 rounded-2xl shadow-[0_0_50px_rgba(130,69,236,0.3)] w-full max-w-2xl overflow-y-auto max-h-[90vh] relative animate-fadeIn">
+          <div className="bg-white dark:bg-[#040911] border border-slate-200 dark:border-sky-400/25 rounded-2xl shadow-[0_0_50px_rgba(56,189,248,0.22)] w-full max-w-2xl overflow-y-auto max-h-[90vh] relative">
             {/* Close Button */}
             <button
               onClick={() => setSelectedProject(null)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 text-2xl font-bold focus:outline-none z-10"
+              className="absolute top-3 right-3 text-slate-700 dark:text-gray-300 hover:text-black dark:hover:text-white bg-slate-200/80 dark:bg-white/10 hover:bg-slate-300 dark:hover:bg-white/20 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 text-xl font-bold focus:outline-none z-10"
               aria-label="Close modal"
             >
               &times;
             </button>
-            <div className="flex flex-col p-6 md:p-8">
+            <div className="flex flex-col p-4 sm:p-7">
               {/* Project Image */}
-              <div className="w-full bg-gray-950/50 rounded-xl overflow-hidden shadow-inner border border-white/5 mb-6 aspect-video max-h-72">
+              <div className="w-full bg-slate-100 dark:bg-gray-950 rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 mb-4 sm:mb-5 aspect-video max-h-64">
                 <img
                   src={selectedProject.image}
-                  alt={selectedProject.title + ' preview'}
+                  alt={selectedProject.title + " preview"}
                   className="w-full h-full object-cover"
                 />
               </div>
 
               {/* Title */}
-              <h3 className="text-2xl md:text-3xl font-bold text-white mb-3">
+              <h3 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white mb-2">
                 {selectedProject.title}
               </h3>
 
               {/* Description */}
-              <p className="text-gray-300 text-sm md:text-base leading-relaxed mb-6">
+              <p className="text-slate-600 dark:text-gray-300 text-xs sm:text-sm md:text-base leading-relaxed mb-4 sm:mb-5">
                 {selectedProject.description}
               </p>
 
               {/* Technology tags */}
-              <div className="flex flex-wrap gap-2 mb-8">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-5 sm:mb-7">
                 {selectedProject.tags.map((tag, index) => (
                   <span
                     key={index}
-                    className="bg-[#8245ec]/10 border border-[#8245ec]/20 text-xs md:text-sm font-semibold text-purple-300 rounded-full px-3 py-1"
+                    className="bg-sky-500/10 border border-sky-500/25 dark:border-[#38bdf8]/25 text-[11px] sm:text-xs font-semibold text-sky-700 dark:text-sky-300 rounded-full px-2.5 py-1"
                   >
                     {tag}
                   </span>
@@ -133,12 +135,12 @@ const Work = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex gap-4 w-full mt-auto">
+              <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-4 w-full mt-auto">
                 <a
                   href={selectedProject.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 bg-gray-900 hover:bg-gray-800 text-gray-300 border border-white/10 hover:border-white/20 py-3 rounded-xl text-center font-bold tracking-wide transition-all"
+                  className="flex-1 bg-slate-900 hover:bg-slate-800 dark:bg-neutral-900 dark:hover:bg-neutral-800 text-white border border-slate-700 dark:border-white/10 py-2.5 sm:py-3 rounded-xl text-center text-sm sm:text-base font-bold tracking-wide transition-all"
                 >
                   View Code
                 </a>
@@ -146,7 +148,7 @@ const Work = () => {
                   href={selectedProject.webapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white py-3 rounded-xl text-center font-bold tracking-wide shadow-lg shadow-purple-500/20 transition-all"
+                  className="flex-1 bg-gradient-to-r from-sky-500 to-sky-600 dark:from-sky-400 dark:to-sky-600 hover:opacity-90 text-white dark:text-black py-2.5 sm:py-3 rounded-xl text-center text-sm sm:text-base font-bold tracking-wide shadow-lg shadow-sky-400/20 transition-all"
                 >
                   View Live
                 </a>
