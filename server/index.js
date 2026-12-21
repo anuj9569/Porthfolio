@@ -28,7 +28,7 @@ const contactSchema = new mongoose.Schema(
 );
 
 const ContactMessage =
-  mongoose.models.ContactMessage || mongoose.model("ContactMessage", contactSchema);
+  mongoose.models.Contact || mongoose.model("Contact", contactSchema, "contact");
 
 let lastDbError = null;
 let connectPromise = null;
@@ -64,9 +64,16 @@ const connectToMongo = async () => {
 
 connectToMongo();
 
+const defaultOrigins = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "https://porthfolio-anuj.onrender.com",
+  "https://porthfolio.onrender.com",
+];
+
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim()).filter(Boolean)
-  : ["http://localhost:5173", "http://127.0.0.1:5173"];
+  : defaultOrigins;
 
 app.use(
   cors({

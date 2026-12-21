@@ -4,7 +4,13 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { FiMail, FiPhone } from "react-icons/fi";
 
-const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const API_BASE = (
+  import.meta.env.VITE_API_URL ||
+  (typeof window !== "undefined" &&
+  window.location.hostname === "porthfolio-anuj.onrender.com"
+    ? "https://porthfolio.onrender.com"
+    : "")
+).replace(/\/$/, "");
 
 const Contact = ({ isDark }) => {
   const form = useRef();
