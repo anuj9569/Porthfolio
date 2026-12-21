@@ -30,14 +30,39 @@ const contactSchema = new mongoose.Schema(
 const ContactMessage =
   mongoose.models.ContactMessage || mongoose.model("ContactMessage", contactSchema);
 
-if (MONGODB_URI && !MONGODB_URI.includes("<db_username>")) {
-  mongoose
-    .connect(MONGODB_URI, { dbName: process.env.MONGODB_DB || "portfolio" })
-    .then(() => console.log("Connected to MongoDB"))
-    .catch((err) => console.error("MongoDB connection error:", err.message));
-} else {
-  console.warn("MONGODB_URI is missing or incomplete; MongoDB is not connected.");
-}
+let lastDbError = null;
+let connectPromise = null;
+
+const connectToMongo = async () => {
+  if (mongoose.connection.readyState === 1) return true;
+  if (!MONGODB_URI || MONGODB_URI.includes("<db_username>")) {
+    lastDbError = "MONGODB_URI is not set in environment variables.";
+    return false;
+  }
+  if (!connectPromise) {
+    connectPromise = mongoose
+      .connect(MONGODB_URI, {
+        dbName: process.env.MONGODB_DB || "portfolio",
+        serverSelectionTimeoutMS: 8000,
+      })
+      .then(() => {
+        lastDbError = null;
+        console.log("Connected to MongoDB");
+        return true;
+      })
+      .catch((err) => {
+        lastDbError = err.message;
+        console.error("MongoDB connection error:", err.message);
+        return false;
+      })
+      .finally(() => {
+        connectPromise = null;
+      });
+  }
+  return connectPromise;
+};
+
+connectToMongo();
 
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim()).filter(Boolean)
@@ -64,6 +89,8 @@ app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,
     dbConnected: mongoose.connection.readyState === 1,
+    hasMongoUri: Boolean(MONGODB_URI && !MONGODB_URI.includes("<db_username>")),
+    dbError: lastDbError,
   });
 });
 
@@ -99,10 +126,13 @@ app.post("/api/contact", async (req, res) => {
   }
 
   if (mongoose.connection.readyState !== 1) {
-    return res.status(503).json({
-      success: false,
-      error: "Database is not connected. Check MONGODB_URI.",
-    });
+    const connected = await connectToMongo();
+    if (!connected) {
+      return res.status(503).json({
+        success: false,
+        error: lastDbError || "Database is not connected. Check MONGODB_URI.",
+      });
+    }
   }
 
   try {
