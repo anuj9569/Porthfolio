@@ -8,7 +8,7 @@ const API_BASE = (
   import.meta.env.VITE_API_URL ||
   (typeof window !== "undefined" &&
   window.location.hostname === "porthfolio-anuj.onrender.com"
-    ? "https://porthfolio.onrender.com"
+    ? "https://portfolio.onrender.com"
     : "")
 ).replace(/\/$/, "");
 

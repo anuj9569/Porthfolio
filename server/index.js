@@ -69,6 +69,7 @@ const defaultOrigins = [
   "http://127.0.0.1:5173",
   "https://porthfolio-anuj.onrender.com",
   "https://porthfolio.onrender.com",
+  "https://portfolio.onrender.com",
 ];
 
 const allowedOrigins = process.env.CORS_ORIGIN
