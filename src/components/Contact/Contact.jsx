@@ -52,37 +52,16 @@ const Contact = ({ isDark }) => {
         : {};
 
       if (!contentType.includes("application/json")) {
-        // Fallback for static hosting (e.g., Render Static Site) where /api/contact is not served by Node
-        const fallbackResponse = await fetch(
-          "https://formsubmit.co/ajax/anujnishad0015@gmail.com",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
-            body: JSON.stringify({
-              name: payload.user_name,
-              email: payload.user_email,
-              phone: payload.user_phone,
-              _subject: `[Portfolio] ${payload.subject}`,
-              message: payload.message,
-            }),
-            signal: controller.signal,
-          }
+        throw new Error(
+          "Backend server is not running. Deploy as a Node Web Service or run: npm run dev:all"
         );
-
-        const fallbackData = await fallbackResponse.json().catch(() => ({}));
-        if (!fallbackResponse.ok || fallbackData.success === "false" || fallbackData.success === false) {
-          throw new Error(
-            fallbackData.message || "Failed to send message. Please try again."
-          );
-        }
-      } else if (!response.ok || !data.success) {
-        throw new Error(data.error || "Failed to send message. Please try again.");
       }
 
-      toast.success("Message sent successfully! ✅", {
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Failed to save message. Please try again.");
+      }
+
+      toast.success("Message saved successfully! ✅", {
         position: "top-right",
         autoClose: 3000,
         theme: isDark ? "dark" : "light",
