@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import nodemailer from "nodemailer";
+import mongoose from "mongoose";
 import dotenv from "dotenv";
 import fs from "fs";
 import path from "path";
@@ -15,6 +16,30 @@ dotenv.config({ path: path.join(__dirname, ".env") });
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 const EMAIL_TO = process.env.EMAIL_TO || "anujnishad0015@gmail.com";
+const MONGODB_URI = process.env.MONGODB_URI?.trim() || "";
+
+const contactSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, trim: true },
+    phone: { type: String, required: true, trim: true },
+    subject: { type: String, required: true, trim: true },
+    message: { type: String, required: true, trim: true },
+  },
+  { timestamps: true }
+);
+
+const ContactMessage =
+  mongoose.models.ContactMessage || mongoose.model("ContactMessage", contactSchema);
+
+if (MONGODB_URI && !MONGODB_URI.includes("<db_username>")) {
+  mongoose
+    .connect(MONGODB_URI, { dbName: process.env.MONGODB_DB || "portfolio" })
+    .then(() => console.log("Connected to MongoDB"))
+    .catch((err) => console.error("MongoDB connection error:", err.message));
+} else if (MONGODB_URI.includes("<db_username>")) {
+  console.warn("MONGODB_URI still contains <db_username> placeholder; skipping MongoDB connection.");
+}
 
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim()).filter(Boolean)
@@ -140,6 +165,7 @@ app.get("/api/health", (_req, res) => {
     ok: true,
     configured: provider !== "none",
     provider,
+    dbConnected: mongoose.connection.readyState === 1,
   });
 });
 
@@ -175,12 +201,30 @@ app.post("/api/contact", async (req, res) => {
   }
 
   const provider = getMailProvider();
-  if (provider === "none") {
-    console.error("Email credentials missing: set RESEND_API_KEY, BREVO_API_KEY, or EMAIL_USER/EMAIL_PASS");
+  const isDbConnected = mongoose.connection.readyState === 1;
+
+  if (provider === "none" && !isDbConnected) {
+    console.error("Neither email nor MongoDB is configured.");
     return res.status(503).json({
       success: false,
-      error: "Email server is not configured yet.",
+      error: "Contact service is not configured yet.",
     });
+  }
+
+  let savedToDb = false;
+  if (isDbConnected) {
+    try {
+      await ContactMessage.create({
+        name,
+        email,
+        phone,
+        subject: mailSubject,
+        message: mailMessage,
+      });
+      savedToDb = true;
+    } catch (dbErr) {
+      console.error("Failed to save contact message to MongoDB:", dbErr);
+    }
   }
 
   const text = `Name: ${name}\nEmail: ${email}\nMobile: ${phone}\nSubject: ${mailSubject}\n\nMessage:\n${mailMessage}`;
@@ -204,7 +248,7 @@ app.post("/api/contact", async (req, res) => {
       await sendViaResend({ name, email, phone, mailSubject, mailMessage, html, text });
     } else if (provider === "brevo") {
       await sendViaBrevo({ name, email, mailSubject, html, text });
-    } else {
+    } else if (provider === "smtp") {
       const transporter = createTransporter();
       await transporter.sendMail({
         from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
@@ -218,10 +262,18 @@ app.post("/api/contact", async (req, res) => {
 
     return res.status(200).json({
       success: true,
+      savedToDb,
       message: "Message sent successfully!",
     });
   } catch (error) {
     console.error(`Failed to send email via ${provider}:`, error);
+    if (savedToDb) {
+      return res.status(200).json({
+        success: true,
+        savedToDb: true,
+        message: "Message saved to database!",
+      });
+    }
     let errorMessage = "Failed to send message. Please try again later.";
     if (error?.code === "EAUTH") {
       errorMessage = "Gmail authentication failed. Check EMAIL_USER and your 16-char App Password.";
